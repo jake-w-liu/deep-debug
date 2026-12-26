@@ -27,6 +27,8 @@ If the target is too large for one pass, state actual coverage and continue iter
    - **Correctness:** original failure, nearby cases, boundaries, and domain invariants;
    - **Robustness:** realistic variants, stress or error paths, partial failure, concurrency, and cleanup as risk warrants;
    - **Completeness:** the intended path works end to end without placeholders, swallowed errors, or partial behavior.
+
+   Then compare the observable behavior before and after the fix. Whatever changed besides the defect is a side effect of the fix and counts as a new bug.
 7. Start another pass from the current audit matrix, changing the angle or entry point rather than checking only the last fix.
 
 Keep a compact ledger when useful: `candidate`, `dimension`, `verification`, `status`, `fix`, and `reverify`.
