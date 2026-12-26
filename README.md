@@ -6,60 +6,60 @@ Codex and Claude Code skill for fresh, complete iterative deep debugging across 
 2. verify suspected bugs before treating them as real,
 3. cover domain correctness, implementation correctness, memory/resource behavior, and performance where relevant,
 4. fix confirmed issues,
-5. CRC-reverify every fix,
+5. CRC-reverify every fix, which means checking its correctness, robustness, and completeness,
 6. repeat until a final independent fresh pass finds no confirmed bugs.
 
 The default is deliberately not narrow. A request for `deep-debug`, `deep debugging`, `fresh audit`, `bug hunt`, `audit`, or verify/fix/reverify means rebuild the repo and problem map from current sources and audit the applicable surface end to end. A narrow audit is allowed only when the user explicitly bounds the work to a specific file, function, module, failing behavior, or command; even then, the audit must be fresh and deep inside that boundary.
 
-The updated skill is designed for users who want stronger assurance on:
+The skill is designed for users who want stronger assurance on:
 
 - math and physics correctness when the target contains domain logic,
 - code implementation correctness,
 - memory allocation and resource efficiency,
 - performance and optimization claims backed by measurement rather than guesswork.
 
-It does not permit unverified claims such as "fully optimized" or "physically correct". Those claims now require evidence, or the remaining gap must be stated explicitly.
+It does not permit unverified claims such as "fully optimized" or "physically correct". Those claims require evidence, or the remaining gap must be stated explicitly.
+
+All instructions stand in one page, [SKILL.md](skills/deep-debug/SKILL.md).
 
 ## Install
 
-Recommended: install with Codex's skill installer:
+### Codex
+
+Ask Codex to install the skill:
 
 ```text
-$skill-installer https://github.com/jake-w-liu/deep-debug/tree/main/deep-debug
+$skill-installer https://github.com/jake-w-liu/deep-debug/tree/main/skills/deep-debug
 ```
 
-Restart Codex after installing so the new skill is picked up.
+The installer stops when a folder `deep-debug` already exists among your skills, so move an older copy out of the skills folder first.
 
-If you already have a local `deep-debug` skill folder, move it aside before installing. The installer aborts when the destination already exists.
-
-## Install (Claude Code)
-
-This repository also installs as a Claude Code plugin:
+### Claude Code
 
 ```bash
 claude plugin marketplace add jake-w-liu/deep-debug
 claude plugin install deep-debug@deep-debug
 ```
 
-## Manual install
+### By hand
 
-You can also clone this repository directly into your Codex skills directory:
+Copy the folder `skills/deep-debug` into the skills folder of the agent. Codex and OpenCode both read `~/.agents/skills`:
 
 ```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-git clone https://github.com/jake-w-liu/deep-debug.git "${CODEX_HOME:-$HOME/.codex}/skills/deep-debug"
+git clone https://github.com/jake-w-liu/deep-debug.git
+mkdir -p ~/.agents/skills
+cp -R deep-debug/skills/deep-debug ~/.agents/skills/
 ```
+
+Do not clone the repository into the skills folder itself, because Codex then gives the skill another name and `$deep-debug` no longer loads it.
+
+Start a new session after an installation or an update.
 
 ## Update
 
-For `$skill-installer` installs, reinstall from the URL above after moving aside the old local copy.
-
-For manual clone installs:
-
-```bash
-cd "${CODEX_HOME:-$HOME/.codex}/skills/deep-debug"
-git pull
-```
+- **Codex:** move the old copy out of the skills folder and install again.
+- **Claude Code:** run `claude plugin marketplace update deep-debug` and then `claude plugin update deep-debug@deep-debug`.
+- **By hand:** run `git pull` in the clone and copy the folder again.
 
 ## Use
 
@@ -69,7 +69,7 @@ In Codex, invoke the skill explicitly with the `$` prefix:
 Use $deep-debug and set this as a goal to audit this code path from scratch for real bugs across domain correctness, implementation correctness, memory/resource behavior, and performance where applicable; verify each finding, fix confirmed issues, and CRC-reverify until no confirmed bugs remain.
 ```
 
-In Claude Code there is no `$` prefix. The skill activates automatically when you ask for the relevant task (its description matches the request), or you can ask for it by name:
+In Claude Code, type `/deep-debug:deep-debug` followed by the target. The skill also activates when your request matches its description or names it:
 
 ```text
 Use deep-debug to audit this code path from scratch for real bugs across domain correctness, implementation correctness, memory/resource behavior, and performance where applicable; verify each finding, fix confirmed issues, and CRC-reverify until no confirmed bugs remain.
@@ -86,9 +86,7 @@ Goal creation still needs to be explicit. Invoking the skill alone (`$deep-debug
 
 ## Files
 
-- `skills/deep-debug/SKILL.md`: standard Claude Code skill instructions (used by the Claude Code plugin install).
-- `.claude-plugin/plugin.json`: Claude Code plugin manifest.
-- `.claude-plugin/marketplace.json`: Claude Code marketplace manifest.
-- `deep-debug/SKILL.md`: installable skill instructions (retained for the Codex `$skill-installer` install).
-- `deep-debug/agents/openai.yaml`: installable skill UI metadata (retained for the Codex `$skill-installer` install).
-- Root `SKILL.md` and `agents/openai.yaml`: keep direct-clone installs valid.
+- `skills/deep-debug/SKILL.md`: the instructions, the same for every agent.
+- `skills/deep-debug/agents/openai.yaml`: title and default prompt for Codex.
+- `.claude-plugin/`: the manifests of the plugin and its marketplace. They name no version, because Claude Code then takes every new commit as an update.
+- `tests/`: checks of this layout. Run `python3 -B -m unittest discover tests`.
